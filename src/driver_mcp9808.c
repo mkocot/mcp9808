@@ -61,6 +61,19 @@
 #define MCP9808_REG_RESOLUTION             0x08        /**< resolution register */
 
 /**
+ * @brief helper macros
+ */
+#ifdef DRIVER_DEBUG_PRINT
+#error DRIVER_DEBUG_PRINT is already defined
+#endif
+
+#ifdef DRIVER_MCP9808_WITH_DEBUG_PRINT
+#define DRIVER_DEBUG_PRINT(FMT, ...) handle->debug_print(FMT, ##__VA_ARGS__)
+#else
+#define DRIVER_DEBUG_PRINT(FMT, ...) ((void)0)
+#endif
+
+/**
  * @brief      read bytes
  * @param[in]  *handle pointer to a mcp9808 handle structure
  * @param[in]  reg iic register address
@@ -130,7 +143,7 @@ uint8_t mcp9808_irq_handler(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_TEMPERATURE, buf, 2);        /* get temperature */
     if (res != 0)                                                             /* check result */
     {
-        handle->debug_print("mcp9808: get temperature failed.\n");            /* get temperature failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get temperature failed.\n");             /* get temperature failed */
         
         return 1;                                                             /* return error */
     }
@@ -160,7 +173,7 @@ uint8_t mcp9808_irq_handler(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);             /* get config */
     if (res != 0)                                                             /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");                 /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");                  /* get config failed */
         
         return 1;                                                             /* return error */
     }
@@ -172,7 +185,7 @@ uint8_t mcp9808_irq_handler(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);            /* set config */
     if (res != 0)                                                             /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");                 /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");                  /* set config failed */
         
         return 1;                                                             /* return error */
     }
@@ -202,50 +215,52 @@ uint8_t mcp9808_init(mcp9808_handle_t *handle)
     {
         return 2;                                                                 /* return error */
     }
+#ifdef DRIVER_MCP9808_WITH_DEBUG_PRINT
     if (handle->debug_print == NULL)                                              /* check debug_print */
     {
         return 3;                                                                 /* return error */
     }
+#endif
     if (handle->iic_init == NULL)                                                 /* check iic_init */
     {
-        handle->debug_print("mcp9808: iic_init is null.\n");                      /* iic_init is null */
+        DRIVER_DEBUG_PRINT("mcp9808: iic_init is null.\n");                       /* iic_init is null */
        
         return 3;                                                                 /* return error */
     }
     if (handle->iic_deinit == NULL)                                               /* check iic_deinit */
     {
-        handle->debug_print("mcp9808: iic_deinit is null.\n");                    /* iic_deinit is null */
+        DRIVER_DEBUG_PRINT("mcp9808: iic_deinit is null.\n");                     /* iic_deinit is null */
        
         return 3;                                                                 /* return error */
     }
     if (handle->iic_read == NULL)                                                 /* check iic_read */
     {
-        handle->debug_print("mcp9808: iic_read is null.\n");                      /* iic_read is null */
+        DRIVER_DEBUG_PRINT("mcp9808: iic_read is null.\n");                       /* iic_read is null */
        
         return 3;                                                                 /* return error */
     }
     if (handle->iic_write == NULL)                                                /* check iic_write */
     {
-        handle->debug_print("mcp9808: iic_write is null.\n");                     /* iic_write is null */
+        DRIVER_DEBUG_PRINT("mcp9808: iic_write is null.\n");                      /* iic_write is null */
        
         return 3;                                                                 /* return error */
     }
     if (handle->delay_ms == NULL)                                                 /* check delay_ms */
     {
-        handle->debug_print("mcp9808: delay_ms is null.\n");                      /* delay_ms is null */
+        DRIVER_DEBUG_PRINT("mcp9808: delay_ms is null.\n");                       /* delay_ms is null */
        
         return 3;                                                                 /* return error */
     }
     if (handle->receive_callback == NULL)                                         /* check receive_callback */
     {
-        handle->debug_print("mcp9808: receive_callback is null.\n");              /* receive_callback is null */
+        DRIVER_DEBUG_PRINT("mcp9808: receive_callback is null.\n");               /* receive_callback is null */
        
         return 3;                                                                 /* return error */
     }
     
     if (handle->iic_init() != 0)                                                  /* iic init */
     {
-        handle->debug_print("mcp9808: iic init failed.\n");                       /* iic init failed */
+        DRIVER_DEBUG_PRINT("mcp9808: iic init failed.\n");                        /* iic init failed */
        
         return 1;                                                                 /* return error */
     }
@@ -253,7 +268,7 @@ uint8_t mcp9808_init(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_MANUFACTURER_ID, buf, 2);        /* get manufacturer id */
     if (res != 0)                                                                 /* check result */
     {
-        handle->debug_print("mcp9808: get manufacturer id failed.\n");            /* get manufacturer id failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get manufacturer id failed.\n");             /* get manufacturer id failed */
         (void)handle->iic_deinit();                                               /* iic deinit */
         
         return 4;                                                                 /* return error */
@@ -261,7 +276,7 @@ uint8_t mcp9808_init(mcp9808_handle_t *handle)
     id = (uint16_t)((uint16_t)buf[0] << 8) | buf[1];                              /* set id */
     if (id != 0x0054U)                                                            /* check id */
     {
-        handle->debug_print("mcp9808: manufacturer id is invalid.\n");            /* manufacturer id is invalid */
+        DRIVER_DEBUG_PRINT("mcp9808: manufacturer id is invalid.\n");             /* manufacturer id is invalid */
         (void)handle->iic_deinit();                                               /* iic deinit */
         
         return 5;                                                                 /* return error */
@@ -270,7 +285,7 @@ uint8_t mcp9808_init(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_DEVICE_ID, buf, 2);              /* get device id */
     if (res != 0)                                                                 /* check result */
     {
-        handle->debug_print("mcp9808: get device id failed.\n");                  /* get device id failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get device id failed.\n");                   /* get device id failed */
         (void)handle->iic_deinit();                                               /* iic deinit */
         
         return 4;                                                                 /* return error */
@@ -278,7 +293,7 @@ uint8_t mcp9808_init(mcp9808_handle_t *handle)
     id = (uint16_t)((uint16_t)buf[0] << 8) | buf[1];                              /* set id */
     if ((id & 0xFF00U) != 0x0400U)                                                /* check id */
     {
-        handle->debug_print("mcp9808: device id is invalid.\n");                  /* device id is invalid */
+        DRIVER_DEBUG_PRINT("mcp9808: device id is invalid.\n");                   /* device id is invalid */
         (void)handle->iic_deinit();                                               /* iic deinit */
         
         return 5;                                                                 /* return error */
@@ -318,7 +333,7 @@ uint8_t mcp9808_deinit(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 4;                                                         /* return error */
     }
@@ -330,13 +345,13 @@ uint8_t mcp9808_deinit(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 4;                                                         /* return error */
     }
     if (handle->iic_deinit() != 0)                                        /* iic deinit */
     {
-        handle->debug_print("mcp9808: iic deinit failed.\n");             /* iic deinit failed */
+        DRIVER_DEBUG_PRINT("mcp9808: iic deinit failed.\n");              /* iic deinit failed */
        
         return 1;                                                         /* return error */
     }
@@ -486,7 +501,7 @@ uint8_t mcp9808_set_temperature_high_threshold(mcp9808_handle_t *handle, uint16_
     }
     if (raw > 0x7FF)                                                                     /* check result */
     {
-        handle->debug_print("mcp9808: raw > 0x7FF.\n");                                  /* raw > 0x7FF */
+        DRIVER_DEBUG_PRINT("mcp9808: raw > 0x7FF.\n");                                   /* raw > 0x7FF */
         
         return 4;                                                                        /* return error */
     }
@@ -497,7 +512,7 @@ uint8_t mcp9808_set_temperature_high_threshold(mcp9808_handle_t *handle, uint16_
     res = a_mcp9808_iic_write(handle, MCP9808_REG_ALERT_UPPER, buf, 2);                  /* set threshold */
     if (res != 0)                                                                        /* check result */
     {
-        handle->debug_print("mcp9808: set temperature high threshold failed.\n");        /* set temperature high threshold failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set temperature high threshold failed.\n");         /* set temperature high threshold failed */
         
         return 1;                                                                        /* return error */
     }
@@ -534,7 +549,7 @@ uint8_t mcp9808_get_temperature_high_threshold(mcp9808_handle_t *handle, uint16_
     res = a_mcp9808_iic_read(handle, MCP9808_REG_ALERT_UPPER, buf, 2);                   /* get threshold */
     if (res != 0)                                                                        /* check result */
     {
-        handle->debug_print("mcp9808: get temperature high threshold failed.\n");        /* get temperature high threshold failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get temperature high threshold failed.\n");         /* get temperature high threshold failed */
         
         return 1;                                                                        /* return error */
     }
@@ -572,7 +587,7 @@ uint8_t mcp9808_set_temperature_low_threshold(mcp9808_handle_t *handle, uint16_t
     }
     if (raw > 0x7FF)                                                                     /* check result */
     {
-        handle->debug_print("mcp9808: raw > 0x7FF.\n");                                  /* raw > 0x7FF */
+        DRIVER_DEBUG_PRINT("mcp9808: raw > 0x7FF.\n");                                   /* raw > 0x7FF */
         
         return 4;                                                                        /* return error */
     }
@@ -583,7 +598,7 @@ uint8_t mcp9808_set_temperature_low_threshold(mcp9808_handle_t *handle, uint16_t
     res = a_mcp9808_iic_write(handle, MCP9808_REG_ALERT_LOWER, buf, 2);                  /* set threshold */
     if (res != 0)                                                                        /* check result */
     {
-        handle->debug_print("mcp9808: set temperature low threshold failed.\n");         /* set temperature low threshold failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set temperature low threshold failed.\n");          /* set temperature low threshold failed */
         
         return 1;                                                                        /* return error */
     }
@@ -620,7 +635,7 @@ uint8_t mcp9808_get_temperature_low_threshold(mcp9808_handle_t *handle, uint16_t
     res = a_mcp9808_iic_read(handle, MCP9808_REG_ALERT_LOWER, buf, 2);                   /* get threshold */
     if (res != 0)                                                                        /* check result */
     {
-        handle->debug_print("mcp9808: get temperature low threshold failed.\n");         /* get temperature low threshold failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get temperature low threshold failed.\n");          /* get temperature low threshold failed */
         
         return 1;                                                                        /* return error */
     }
@@ -658,7 +673,7 @@ uint8_t mcp9808_set_critical_temperature(mcp9808_handle_t *handle, uint16_t raw)
     }
     if (raw > 0x7FF)                                                               /* check result */
     {
-        handle->debug_print("mcp9808: raw > 0x7FF.\n");                            /* raw > 0x7FF */
+        DRIVER_DEBUG_PRINT("mcp9808: raw > 0x7FF.\n");                             /* raw > 0x7FF */
         
         return 4;                                                                  /* return error */
     }
@@ -669,7 +684,7 @@ uint8_t mcp9808_set_critical_temperature(mcp9808_handle_t *handle, uint16_t raw)
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CRIT, buf, 2);                   /* set temperature */
     if (res != 0)                                                                  /* check result */
     {
-        handle->debug_print("mcp9808: set critical temperature failed.\n");        /* set critical temperature failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set critical temperature failed.\n");         /* set critical temperature failed */
         
         return 1;                                                                  /* return error */
     }
@@ -706,7 +721,7 @@ uint8_t mcp9808_get_critical_temperature(mcp9808_handle_t *handle, uint16_t *raw
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CRIT, buf, 2);                    /* get temperature */
     if (res != 0)                                                                  /* check result */
     {
-        handle->debug_print("mcp9808: get critical temperature failed.\n");        /* get critical temperature failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get critical temperature failed.\n");         /* get critical temperature failed */
         
         return 1;                                                                  /* return error */
     }
@@ -746,7 +761,7 @@ uint8_t mcp9808_read(mcp9808_handle_t *handle, int16_t *raw, float *temperature_
     res = a_mcp9808_iic_read(handle, MCP9808_REG_TEMPERATURE, buf, 2);        /* get temperature */
     if (res != 0)                                                             /* check result */
     {
-        handle->debug_print("mcp9808: get temperature failed.\n");            /* get temperature failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get temperature failed.\n");             /* get temperature failed */
         
         return 1;                                                             /* return error */
     }
@@ -793,7 +808,7 @@ uint8_t mcp9808_get_device_revision(mcp9808_handle_t *handle, uint8_t *revision)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_DEVICE_ID, buf, 2);        /* get device revision */
     if (res != 0)                                                           /* check result */
     {
-        handle->debug_print("mcp9808: get device revision failed.\n");      /* get device revision failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get device revision failed.\n");       /* get device revision failed */
         
         return 1;                                                           /* return error */
     }
@@ -830,7 +845,7 @@ uint8_t mcp9808_set_resolution(mcp9808_handle_t *handle, mcp9808_resolution_t re
     res = a_mcp9808_iic_read(handle, MCP9808_REG_RESOLUTION, &prev, 1);        /* get resolution */
     if (res != 0)                                                              /* check result */
     {
-        handle->debug_print("mcp9808: get resolution failed.\n");              /* get resolution failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get resolution failed.\n");               /* get resolution failed */
         
         return 1;                                                              /* return error */
     }
@@ -839,7 +854,7 @@ uint8_t mcp9808_set_resolution(mcp9808_handle_t *handle, mcp9808_resolution_t re
     res = a_mcp9808_iic_write(handle, MCP9808_REG_RESOLUTION, &prev, 1);       /* set resolution */
     if (res != 0)                                                              /* check result */
     {
-        handle->debug_print("mcp9808: set resolution failed.\n");              /* set resolution failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set resolution failed.\n");               /* set resolution failed */
         
         return 1;                                                              /* return error */
     }
@@ -875,7 +890,7 @@ uint8_t mcp9808_get_resolution(mcp9808_handle_t *handle, mcp9808_resolution_t *r
     res = a_mcp9808_iic_read(handle, MCP9808_REG_RESOLUTION, &prev, 1);        /* get resolution */
     if (res != 0)                                                              /* check result */
     {
-        handle->debug_print("mcp9808: get resolution failed.\n");              /* get resolution failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get resolution failed.\n");               /* get resolution failed */
         
         return 1;                                                              /* return error */
     }
@@ -913,7 +928,7 @@ uint8_t mcp9808_set_temperature_threshold_hysteresis(mcp9808_handle_t *handle, m
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -925,7 +940,7 @@ uint8_t mcp9808_set_temperature_threshold_hysteresis(mcp9808_handle_t *handle, m
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -962,7 +977,7 @@ uint8_t mcp9808_get_temperature_threshold_hysteresis(mcp9808_handle_t *handle, m
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1001,7 +1016,7 @@ uint8_t mcp9808_set_shutdown(mcp9808_handle_t *handle, mcp9808_bool_t enable)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1013,7 +1028,7 @@ uint8_t mcp9808_set_shutdown(mcp9808_handle_t *handle, mcp9808_bool_t enable)
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1051,7 +1066,7 @@ uint8_t mcp9808_get_shutdown(mcp9808_handle_t *handle, mcp9808_bool_t *enable)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1090,7 +1105,7 @@ uint8_t mcp9808_set_critical_temperature_lock(mcp9808_handle_t *handle, mcp9808_
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1102,7 +1117,7 @@ uint8_t mcp9808_set_critical_temperature_lock(mcp9808_handle_t *handle, mcp9808_
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1139,7 +1154,7 @@ uint8_t mcp9808_get_critical_temperature_lock(mcp9808_handle_t *handle, mcp9808_
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1178,7 +1193,7 @@ uint8_t mcp9808_set_temperature_threshold_lock(mcp9808_handle_t *handle, mcp9808
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1190,7 +1205,7 @@ uint8_t mcp9808_set_temperature_threshold_lock(mcp9808_handle_t *handle, mcp9808
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1227,7 +1242,7 @@ uint8_t mcp9808_get_temperature_threshold_lock(mcp9808_handle_t *handle, mcp9808
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1265,7 +1280,7 @@ uint8_t mcp9808_clear_interrupt(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1277,7 +1292,7 @@ uint8_t mcp9808_clear_interrupt(mcp9808_handle_t *handle)
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1314,7 +1329,7 @@ uint8_t mcp9808_get_alert_output_asserted(mcp9808_handle_t *handle, mcp9808_bool
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1353,7 +1368,7 @@ uint8_t mcp9808_set_alert_output(mcp9808_handle_t *handle, mcp9808_bool_t enable
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1365,7 +1380,7 @@ uint8_t mcp9808_set_alert_output(mcp9808_handle_t *handle, mcp9808_bool_t enable
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1402,7 +1417,7 @@ uint8_t mcp9808_get_alert_output(mcp9808_handle_t *handle, mcp9808_bool_t *enabl
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1441,7 +1456,7 @@ uint8_t mcp9808_set_alert_output_select(mcp9808_handle_t *handle, mcp9808_alert_
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1453,7 +1468,7 @@ uint8_t mcp9808_set_alert_output_select(mcp9808_handle_t *handle, mcp9808_alert_
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1490,7 +1505,7 @@ uint8_t mcp9808_get_alert_output_select(mcp9808_handle_t *handle, mcp9808_alert_
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);                /* get config */
     if (res != 0)                                                                /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");                    /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");                     /* get config failed */
         
         return 1;                                                                /* return error */
     }
@@ -1529,7 +1544,7 @@ uint8_t mcp9808_set_alert_output_polarity(mcp9808_handle_t *handle, mcp9808_aler
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1541,7 +1556,7 @@ uint8_t mcp9808_set_alert_output_polarity(mcp9808_handle_t *handle, mcp9808_aler
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1578,7 +1593,7 @@ uint8_t mcp9808_get_alert_output_polarity(mcp9808_handle_t *handle, mcp9808_aler
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1617,7 +1632,7 @@ uint8_t mcp9808_set_alert_output_mode(mcp9808_handle_t *handle, mcp9808_alert_ou
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1629,7 +1644,7 @@ uint8_t mcp9808_set_alert_output_mode(mcp9808_handle_t *handle, mcp9808_alert_ou
     res = a_mcp9808_iic_write(handle, MCP9808_REG_CONFIG, buf, 2);        /* set config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: set config failed.\n");             /* set config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: set config failed.\n");              /* set config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1666,7 +1681,7 @@ uint8_t mcp9808_get_alert_output_mode(mcp9808_handle_t *handle, mcp9808_alert_ou
     res = a_mcp9808_iic_read(handle, MCP9808_REG_CONFIG, buf, 2);         /* get config */
     if (res != 0)                                                         /* check result */
     {
-        handle->debug_print("mcp9808: get config failed.\n");             /* get config failed */
+        DRIVER_DEBUG_PRINT("mcp9808: get config failed.\n");              /* get config failed */
         
         return 1;                                                         /* return error */
     }
@@ -1705,7 +1720,7 @@ uint8_t mcp9808_set_reg(mcp9808_handle_t *handle, uint8_t reg, uint8_t *buf, uin
     res = a_mcp9808_iic_write(handle, reg, buf, len);           /* write data */
     if (res != 0)                                               /* check result */
     {
-        handle->debug_print("mcp9808: write failed.\n");        /* write failed */
+        DRIVER_DEBUG_PRINT("mcp9808: write failed.\n");         /* write failed */
         
         return 1;                                               /* return error */
     }
@@ -1742,7 +1757,7 @@ uint8_t mcp9808_get_reg(mcp9808_handle_t *handle, uint8_t reg, uint8_t *buf, uin
     res = a_mcp9808_iic_read(handle, reg, buf, len);           /* read data */
     if (res != 0)                                              /* check result */
     {
-        handle->debug_print("mcp9808: read failed.\n");        /* read failed */
+        DRIVER_DEBUG_PRINT("mcp9808: read failed.\n");         /* read failed */
         
         return 1;                                              /* return error */
     }
