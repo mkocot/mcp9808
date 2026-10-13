@@ -463,11 +463,19 @@ uint8_t mcp9808_temperature_convert_to_data(mcp9808_handle_t *handle, uint16_t r
     if ((reg & (1 << 10)) != 0)                          /* check signed bit */
     {
         reg &= ~(1 << 10);                               /* clear sign bit */
+#ifdef DRIVER_MCP9808_WITH_FLOAT_OUTPUT
         *temperature_deg = -(float)(reg) * 0.25f;        /* convert raw data to real data */
+#else
+        (void)temperature_deg;
+#endif
     }
     else
     {
+#ifdef DRIVER_MCP9808_WITH_FLOAT_OUTPUT
         *temperature_deg = (float)(reg) * 0.25f;         /* convert raw data to real data */
+#else
+        (void)temperature_deg;
+#endif
     }
     
     return 0;                                            /* success return 0 */
@@ -775,7 +783,11 @@ uint8_t mcp9808_read(mcp9808_handle_t *handle, int16_t *raw, float *temperature_
     {
         *raw = (int16_t)prev;                                                 /* save data */
     }
+#ifdef DRIVER_MCP9808_WITH_FLOAT_OUTPUT
     *temperature_deg = (float)(*raw) * 0.0625f;                               /* convert temperature */
+#else
+    (void)temperature_deg;
+#endif
     
     return 0;                                                                 /* success return 0 */
 }
